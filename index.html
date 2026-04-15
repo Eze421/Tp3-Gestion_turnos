@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión de Turnos</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="contenedor">
+    <section class="encabezado">
+      <p class="eyebrow">Sistema de administración de colas</p>
+      <h1>Gestión de Turnos</h1>
+      <p class="subtitulo">Anotá clientes, atendé en orden y controlá la entrada con una pausa rápida.</p>
+    </section>
+
+    <button id="btn-pausa" class="btn btn-pausa" type="button">Pausar Entrada</button>
+
+    <section class="grid-principal">
+      <article id="panel-entrada" class="panel panel-entrada">
+        <h2>Ingreso de clientes</h2>
+        <label for="input-nombre">Nombre del cliente</label>
+        <input id="input-nombre" type="text" placeholder="Ej: Martina López">
+
+        <div class="acciones">
+          <button id="btn-anotar" class="btn btn-primario" type="button">Anotar</button>
+          <button id="btn-siguiente" class="btn btn-secundario" type="button">Atender Siguiente</button>
+          <button id="btn-reset" class="btn btn-reset" type="button">Reiniciar Día</button>
+        </div>
+      </article>
+
+      <article class="panel panel-visor">
+        <h2>Pantalla de atención</h2>
+        <div class="visor">
+          <span class="visor-etiqueta">Cliente actual</span>
+          <p id="cliente-actual">---</p>
+        </div>
+      </article>
+
+      <article class="panel panel-lista">
+        <h2>Lista de espera</h2>
+        <ul id="lista-espera"></ul>
+      </article>
+    </section>
+  </main>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
