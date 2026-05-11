@@ -71,6 +71,18 @@ btnAnotar.addEventListener("click", () => {
   const nombre = inputNombre.value.trim();
 
   if (nombre !== "") {
+    const ultimoNombre = fila[fila.length - 1];
+    const esNombreConsecutivo =
+      typeof ultimoNombre === "string" &&
+      ultimoNombre.toLowerCase() === nombre.toLowerCase();
+
+    if (esNombreConsecutivo) {
+      alert("No se puede anotar el mismo nombre dos veces seguidas.");
+      inputNombre.focus();
+      inputNombre.select();
+      return;
+    }
+
     fila.push(nombre);
     inputNombre.value = "";
     guardarFila();
