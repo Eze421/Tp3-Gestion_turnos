@@ -1,4 +1,10 @@
-// 1. Variables y arreglo global
+// 1. Claves y estado global
+const STORAGE_KEYS = {
+  fila: "fila",
+  clienteActual: "clienteActual",
+  pausado: "pausado",
+};
+
 let fila = [];
 
 // 2. Seleccion de elementos
@@ -8,8 +14,44 @@ const btnSiguiente = document.getElementById("btn-siguiente");
 const btnPausa = document.getElementById("btn-pausa");
 const btnReset = document.getElementById("btn-reset");
 const listaEspera = document.getElementById("lista-espera");
+const contadorPendientes = document.getElementById("contador-pendientes");
 const panelEntrada = document.getElementById("panel-entrada");
 const displayActual = document.querySelector("#cliente-actual");
+
+function actualizarAnimacionAnotar() {
+  const hayTexto = inputNombre.value.trim().length > 0;
+  btnAnotar.classList.toggle("btn-primario-activo", hayTexto);
+}
+
+function cargarEstado() {
+  try {
+    const filaGuardada = JSON.parse(localStorage.getItem(STORAGE_KEYS.fila));
+    fila = Array.isArray(filaGuardada) ? filaGuardada : [];
+  } catch {
+    fila = [];
+  }
+
+  const clienteActual = localStorage.getItem(STORAGE_KEYS.clienteActual) || "---";
+  displayActual.innerText = clienteActual;
+
+  const estaPausado = localStorage.getItem(STORAGE_KEYS.pausado) === "true";
+  panelEntrada.classList.toggle("pausado", estaPausado);
+  btnPausa.innerText = estaPausado ? "Reanudar Entrada" : "Pausar Entrada";
+
+  actualizarLista();
+}
+
+function guardarFila() {
+  localStorage.setItem(STORAGE_KEYS.fila, JSON.stringify(fila));
+}
+
+function guardarClienteActual(cliente) {
+  localStorage.setItem(STORAGE_KEYS.clienteActual, cliente);
+}
+
+function guardarEstadoPausa(estado) {
+  localStorage.setItem(STORAGE_KEYS.pausado, String(estado));
+}
 
 // Funcion para refrescar la lista visual
 function actualizarLista() {
@@ -20,6 +62,8 @@ function actualizarLista() {
     li.innerText = cliente;
     listaEspera.appendChild(li);
   });
+
+  contadorPendientes.innerText = `Pendientes: ${fila.length}`;
 }
 
 // Funcion anotar
@@ -29,7 +73,9 @@ btnAnotar.addEventListener("click", () => {
   if (nombre !== "") {
     fila.push(nombre);
     inputNombre.value = "";
+    guardarFila();
     actualizarLista();
+    actualizarAnimacionAnotar();
     inputNombre.focus();
   }
 });
@@ -39,18 +85,22 @@ btnSiguiente.addEventListener("click", () => {
   if (fila.length > 0) {
     const atendido = fila.shift();
     displayActual.innerText = atendido;
+    guardarClienteActual(atendido);
+    guardarFila();
     actualizarLista();
   } else {
     displayActual.innerText = "---";
+    guardarClienteActual("---");
     alert("No hay mas clientes en espera.");
   }
 });
 
 // Funcion pausar
 btnPausa.addEventListener("click", () => {
-  panelEntrada.classList.toggle("pausado");
+  const estaPausado = panelEntrada.classList.toggle("pausado");
+  guardarEstadoPausa(estaPausado);
 
-  if (panelEntrada.classList.contains("pausado")) {
+  if (estaPausado) {
     btnPausa.innerText = "Reanudar Entrada";
   } else {
     btnPausa.innerText = "Pausar Entrada";
@@ -59,6 +109,17 @@ btnPausa.addEventListener("click", () => {
 
 // Reiniciar dia
 btnReset.addEventListener("click", () => {
+  const confirmarReinicio = confirm(
+    `Se va a reiniciar el dia y borrar ${fila.length} turno(s) pendiente(s). Queres continuar?`
+  );
+
+  if (!confirmarReinicio) {
+    return;
+  }
+
+  localStorage.removeItem(STORAGE_KEYS.fila);
+  localStorage.removeItem(STORAGE_KEYS.clienteActual);
+  localStorage.removeItem(STORAGE_KEYS.pausado);
   location.reload();
 });
 
@@ -68,3 +129,8 @@ inputNombre.addEventListener("keydown", (event) => {
     btnAnotar.click();
   }
 });
+
+inputNombre.addEventListener("input", actualizarAnimacionAnotar);
+
+cargarEstado();
+actualizarAnimacionAnotar();
